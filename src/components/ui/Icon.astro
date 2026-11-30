@@ -1,0 +1,31 @@
+---
+import { icons, type IconName } from '../../lib/icons';
+
+interface Props {
+  name: IconName;
+  size?: number;
+  class?: string;
+  strokeWidth?: number;
+  /** Accessible label. Without it the icon is decorative (aria-hidden). */
+  label?: string;
+}
+
+const { name, size = 16, class: className = '', strokeWidth = 1.75, label } = Astro.props;
+
+const attrs = `width="${size}" height="${size}" class="shrink-0 ${className}" ${
+  label ? `role="img" aria-label="${label}"` : 'aria-hidden="true" focusable="false"'
+}`;
+
+// Only rewrite attributes on the root <svg> tag (child shapes keep their own width/height).
+const svg = icons[name]
+  .replace(/<!--[\s\S]*?-->/g, '')
+  .replace(/<svg\b[^>]*>/, (tag) =>
+    tag
+      .replace(/\s(width|height|class)="[^"]*"/g, '')
+      .replace(/stroke-width="[^"]*"/, `stroke-width="${strokeWidth}"`)
+      .replace('<svg', `<svg ${attrs}`),
+  )
+  .trim();
+---
+
+<Fragment set:html={svg} />

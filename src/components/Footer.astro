@@ -1,0 +1,35 @@
+---
+import Icon from './ui/Icon.astro';
+import { profile } from '../data/profile';
+const year = new Date().getFullYear();
+---
+
+<footer class="border-t border-border py-10">
+  <div class="container-page flex flex-col gap-6 text-sm text-subtle sm:flex-row sm:items-center sm:justify-between">
+    <p>© {year} {profile.name}. Built with Astro &amp; Tailwind CSS.</p>
+    <ul class="flex items-center gap-1">
+      <li>
+        <a href={`mailto:${profile.email}`} class="btn btn-ghost size-9 px-0">
+          <Icon name="mail" size={17} label="Email" />
+        </a>
+      </li>
+      <li>
+        <a href={profile.linkedin} target="_blank" rel="noopener noreferrer" class="btn btn-ghost size-9 px-0">
+          <Icon name="linkedin" size={16} label="LinkedIn (opens in a new tab)" />
+        </a>
+      </li>
+      {
+        profile.github && (
+          <li>
+            <a href={profile.github} target="_blank" rel="noopener noreferrer" class="btn btn-ghost size-9 px-0">
+              <Icon name="github" size={16} label="GitHub (opens in a new tab)" />
+            </a>
+          </li>
+        )
+      }
+      <li>
+        <a href="#top" class="btn btn-ghost ml-2 h-9 px-3 text-[0.8125rem]">Back to top ↑</a>
+      </li>
+    </ul>
+  </div>
+</footer>

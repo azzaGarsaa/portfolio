@@ -1,0 +1,47 @@
+---
+import Section from './ui/Section.astro';
+import Icon from './ui/Icon.astro';
+import { about, certifications, languages, profile } from '../data/profile';
+
+const facts = [
+  { icon: 'clock', label: 'Experience', value: `${profile.yearsOfExperience} years, professional` },
+  { icon: 'globe', label: 'Clients', value: 'Germany & France, remote teams' },
+  { icon: 'map-pin', label: 'Based in', value: `${profile.location} (${profile.timezone})` },
+  { icon: 'languages', label: 'Languages', value: languages.map((l) => l.name).join(', ') },
+  { icon: 'award', label: 'Certified', value: certifications.map((c) => c.name).join(', ') },
+] as const;
+---
+
+<Section id="about" index="01" eyebrow="About" title="Engineer across the stack, with a backend heart.">
+  <div class="grid gap-12 lg:grid-cols-[1.4fr_1fr] lg:gap-16">
+    <div class="space-y-5 text-[1.0625rem] leading-[1.75] text-muted" data-reveal>
+      {about.paragraphs.map((p, i) => <p class:list={[i === 0 && 'text-fg']}>{p}</p>)}
+    </div>
+
+    <aside class="card p-6" data-reveal style="--reveal-delay:100ms" aria-label="At a glance">
+      <h3 class="eyebrow mb-5">At a glance</h3>
+      <dl class="space-y-4">
+        {
+          facts.map((f) => (
+            <div class="flex gap-3">
+              <dt class="mt-0.5 text-subtle">
+                <Icon name={f.icon} size={16} />
+                <span class="sr-only">{f.label}</span>
+              </dt>
+              <dd class="text-sm leading-relaxed">
+                <span class="block text-xs text-subtle" aria-hidden="true">{f.label}</span>
+                {f.value}
+              </dd>
+            </div>
+          ))
+        }
+      </dl>
+      <div class="mt-6 border-t border-border pt-5">
+        <h3 class="eyebrow mb-3">Focus areas</h3>
+        <ul class="flex flex-wrap gap-1.5">
+          {about.focusAreas.map((a) => <li class="chip">{a}</li>)}
+        </ul>
+      </div>
+    </aside>
+  </div>
+</Section>

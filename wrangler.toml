@@ -1,0 +1,8 @@
+# Cloudflare Pages configuration.
+# The build itself is configured in the Cloudflare dashboard (see DEPLOYMENT.md):
+#   Build command:          npm run build
+#   Build output directory: dist
+#   Node version:           read from .nvmrc
+name = "azza-garsaa"
+pages_build_output_dir = "./dist"
+compatibility_date = "2026-11-01"

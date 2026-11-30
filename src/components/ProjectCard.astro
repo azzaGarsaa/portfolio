@@ -1,0 +1,87 @@
+---
+import Icon from './ui/Icon.astro';
+import Diagram from './ui/Diagram.astro';
+import type { Project } from '../data/types';
+
+interface Props {
+  project: Project;
+  index: number;
+}
+const { project: p, index } = Astro.props;
+const featured = !!p.featured;
+---
+
+<article
+  id={`project-${p.id}`}
+  class="group card relative flex flex-col overflow-hidden transition-[border-color] duration-300 hover:border-border-strong"
+  aria-labelledby={`project-${p.id}-title`}
+  data-reveal
+  style={`--reveal-delay:${featured ? 0 : (index % 2) * 80}ms`}
+>
+  {
+    p.diagram && (
+      <div class:list={['bg-grid flex items-center justify-center border-b border-border bg-surface-2/50 px-5', featured ? 'py-10 md:px-10 md:py-12' : 'py-8 md:min-h-[16rem]']}>
+        <Diagram diagram={p.diagram} id={p.id} class="w-full" />
+      </div>
+    )
+  }
+
+  <div class:list={['flex flex-1 flex-col p-6', featured ? 'md:grid md:grid-cols-2 md:gap-12 md:p-9' : 'md:p-7']}>
+    <div>
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <p class="eyebrow">
+          <span class="text-accent">{String(index + 1).padStart(2, '0')}</span>
+          <span class="mx-1.5 text-border-strong">/</span>
+          {p.category}
+        </p>
+        {
+          p.confidential && (
+            <span class="chip chip-mono" title="Client project under confidentiality: no source code or screenshots shown">
+              <Icon name="lock" size={12} />
+              Confidential client work
+            </span>
+          )
+        }
+      </div>
+
+      <h3 id={`project-${p.id}-title`} class:list={['mt-4 font-semibold tracking-tight', featured ? 'text-2xl md:text-3xl' : 'text-xl']}>
+        {p.name}
+      </h3>
+      <p class="mt-1.5 font-mono text-xs text-subtle">{p.context} · {p.period}</p>
+
+      <p class:list={['mt-4 leading-relaxed', featured ? 'text-[1.0625rem] text-fg/90' : 'text-muted']}>{p.summary}</p>
+
+      <div class="mt-6">
+        <h4 class="eyebrow mb-1.5">Problem</h4>
+        <p class="text-[0.9375rem] leading-relaxed text-muted">{p.problem}</p>
+      </div>
+    </div>
+
+    <div class:list={['flex flex-1 flex-col', featured ? 'mt-6 md:mt-0' : 'mt-5']}>
+      <h4 class="eyebrow mb-2">My contribution</h4>
+      <ul class="space-y-2">
+        {
+          p.contributions.map((c) => (
+            <li class="flex gap-2.5 text-[0.9375rem] leading-relaxed text-muted">
+              <Icon name="check" size={15} class="mt-[0.3rem] text-accent" strokeWidth={2} />
+              <span>{c}</span>
+            </li>
+          ))
+        }
+      </ul>
+
+      <ul class="mt-auto flex flex-wrap gap-1.5 pt-7" aria-label="Technology stack">
+        {p.stack.map((s) => <li class="chip chip-mono">{s}</li>)}
+      </ul>
+
+      {
+        p.link && (
+          <a href={p.link} target="_blank" rel="noopener noreferrer" class="btn btn-secondary mt-6 self-start">
+            Visit project
+            <Icon name="arrow-up-right" size={15} />
+          </a>
+        )
+      }
+    </div>
+  </div>
+</article>

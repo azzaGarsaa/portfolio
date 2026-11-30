@@ -1,0 +1,164 @@
+---
+import Icon from './ui/Icon.astro';
+import { navigation, profile } from '../data/profile';
+
+interface Props {
+  /** On secondary pages (404) nav links point back to the home page. */
+  home?: boolean;
+}
+const { home = true } = Astro.props;
+const prefix = home ? '' : '/';
+---
+
+<header id="site-header" class="theme-transition fixed inset-x-0 top-0 z-50 border-b border-transparent transition-colors duration-300">
+  <div class="container-page flex h-16 items-center justify-between gap-4">
+    <a href={home ? '#top' : '/'} class="group flex items-center gap-2.5 rounded-md" aria-label={`${profile.name} — home`}>
+      <span class="grid size-8 place-items-center rounded-lg border border-border-strong bg-surface font-mono text-[0.7rem] font-semibold tracking-tight transition-colors group-hover:border-accent-line">
+        AG
+      </span>
+      <span class="hidden text-sm font-medium tracking-tight sm:inline">{profile.name}</span>
+    </a>
+
+    <nav aria-label="Primary" class="hidden md:block">
+      <ul class="flex items-center gap-1">
+        {
+          navigation.map((item) => (
+            <li>
+              <a
+                href={`${prefix}${item.href}`}
+                data-nav-link={item.href.slice(1)}
+                class="rounded-md px-3 py-2 text-sm text-muted transition-colors hover:text-fg aria-[current=true]:text-fg"
+              >
+                {item.label}
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </nav>
+
+    <div class="flex items-center gap-1.5">
+      <button
+        type="button"
+        data-theme-toggle
+        class="btn btn-ghost size-9 px-0"
+        aria-label="Toggle dark mode"
+        aria-pressed="false"
+      >
+        <span class="hidden dark:inline"><Icon name="sun" size={17} /></span>
+        <span class="dark:hidden"><Icon name="moon" size={17} /></span>
+      </button>
+      <a href={profile.cv.href} download={profile.cv.fileName} class="btn btn-secondary hidden h-9 px-3 text-[0.8125rem] sm:inline-flex">
+        <Icon name="download" size={15} />
+        CV
+      </a>
+      <button
+        type="button"
+        id="menu-button"
+        class="btn btn-ghost size-9 px-0 md:hidden"
+        aria-label="Open menu"
+        aria-expanded="false"
+        aria-controls="mobile-menu"
+      >
+        <span data-icon-open><Icon name="menu" size={18} /></span>
+        <span data-icon-close class="hidden"><Icon name="x" size={18} /></span>
+      </button>
+    </div>
+  </div>
+
+  <div id="mobile-menu" class="hidden border-b border-border bg-bg md:hidden">
+    <nav aria-label="Mobile" class="container-page py-4">
+      <ul class="flex flex-col">
+        {
+          navigation.map((item) => (
+            <li>
+              <a href={`${prefix}${item.href}`} class="flex items-center justify-between border-b border-border py-3.5 text-base">
+                {item.label}
+                <Icon name="arrow-right" size={16} class="text-subtle" />
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+      <a href={profile.cv.href} download={profile.cv.fileName} class="btn btn-primary mt-5 w-full">
+        <Icon name="download" size={16} />
+        Download CV
+      </a>
+    </nav>
+  </div>
+</header>
+
+<script>
+  const root = document.documentElement;
+  const header = document.getElementById('site-header')!;
+
+  /* ── Theme toggle ── */
+  const toggle = document.querySelector<HTMLButtonElement>('[data-theme-toggle]');
+  const syncToggle = () => toggle?.setAttribute('aria-pressed', String(root.dataset.theme === 'dark'));
+  syncToggle();
+  toggle?.addEventListener('click', () => {
+    const next = root.dataset.theme === 'dark' ? 'light' : 'dark';
+    root.dataset.theme = next;
+    try {
+      localStorage.setItem('theme', next);
+    } catch {}
+    syncToggle();
+  });
+
+  /* ── Header border on scroll ── */
+  const onScroll = () => {
+    const scrolled = window.scrollY > 8;
+    header.classList.toggle('border-border', scrolled);
+    header.classList.toggle('border-transparent', !scrolled);
+    header.classList.toggle('header-scrolled', scrolled);
+  };
+  onScroll();
+  window.addEventListener('scroll', onScroll, { passive: true });
+
+  /* ── Mobile menu ── */
+  const button = document.getElementById('menu-button')!;
+  const menu = document.getElementById('mobile-menu')!;
+  const setOpen = (open: boolean) => {
+    menu.classList.toggle('hidden', !open);
+    button.setAttribute('aria-expanded', String(open));
+    button.setAttribute('aria-label', open ? 'Close menu' : 'Open menu');
+    button.querySelector('[data-icon-open]')!.classList.toggle('hidden', open);
+    button.querySelector('[data-icon-close]')!.classList.toggle('hidden', !open);
+    header.classList.toggle('header-scrolled', open || window.scrollY > 8);
+  };
+  button.addEventListener('click', () => setOpen(button.getAttribute('aria-expanded') !== 'true'));
+  menu.querySelectorAll('a').forEach((a) => a.addEventListener('click', () => setOpen(false)));
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && button.getAttribute('aria-expanded') === 'true') {
+      setOpen(false);
+      button.focus();
+    }
+  });
+  window.matchMedia('(min-width: 768px)').addEventListener('change', (e) => e.matches && setOpen(false));
+
+  /* ── Active section in nav ── */
+  const links = document.querySelectorAll<HTMLAnchorElement>('[data-nav-link]');
+  const sections = [...links]
+    .map((l) => document.getElementById(l.dataset.navLink!))
+    .filter((s): s is HTMLElement => !!s);
+  if (sections.length && 'IntersectionObserver' in window) {
+    const io = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (!entry.isIntersecting) continue;
+          links.forEach((l) => l.setAttribute('aria-current', String(l.dataset.navLink === entry.target.id)));
+        }
+      },
+      { rootMargin: '-45% 0px -50% 0px' },
+    );
+    sections.forEach((s) => io.observe(s));
+  }
+</script>
+
+<style>
+  .header-scrolled {
+    background: color-mix(in srgb, var(--bg) 80%, transparent);
+    backdrop-filter: saturate(1.4) blur(12px);
+    -webkit-backdrop-filter: saturate(1.4) blur(12px);
+  }
+</style>

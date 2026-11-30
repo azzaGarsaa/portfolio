@@ -1,0 +1,136 @@
+---
+/**
+ * Renders an abstract architecture / workflow diagram from data (see `Diagram` in data/types.ts).
+ * Pure SVG, theme-aware via CSS variables, no client-side JS.
+ */
+import type { Diagram } from '../../data/types';
+
+interface Props {
+  diagram: Diagram;
+  id: string;
+  /** Animate the flow continuously instead of only on hover. */
+  live?: boolean;
+  class?: string;
+}
+
+const { diagram, id, live = false, class: className = '' } = Astro.props;
+
+const PAD = 12;
+const NODE_W = 148;
+const NODE_H = 48;
+const GAP_X = 40;
+const ROW_STEP = 64;
+
+const width = PAD * 2 + diagram.cols * NODE_W + (diagram.cols - 1) * GAP_X;
+const height = PAD * 2 + (diagram.rows - 1) * ROW_STEP + NODE_H;
+
+const pos = new Map(
+  diagram.nodes.map((n) => [
+    n.id,
+    { x: PAD + n.col * (NODE_W + GAP_X), y: PAD + n.row * ROW_STEP, col: n.col, row: n.row },
+  ]),
+);
+
+function edgePath(fromId: string, toId: string): string {
+  const a = pos.get(fromId);
+  const b = pos.get(toId);
+  if (!a || !b) throw new Error(`Diagram "${id}": unknown node in edge ${fromId} → ${toId}`);
+
+  if (a.col === b.col) {
+    const x = a.x + NODE_W / 2;
+    const down = b.row > a.row;
+    const y1 = down ? a.y + NODE_H : a.y;
+    const y2 = down ? b.y : b.y + NODE_H;
+    return `M ${x} ${y1} L ${x} ${y2 + (down ? -3 : 3)}`;
+  }
+  const forward = b.col > a.col;
+  const x1 = forward ? a.x + NODE_W : a.x;
+  const x2 = forward ? b.x - 3 : b.x + NODE_W + 3;
+  const y1 = a.y + NODE_H / 2;
+  const y2 = b.y + NODE_H / 2;
+  if (y1 === y2) return `M ${x1} ${y1} L ${x2} ${y2}`;
+  const dx = (x2 - x1) / 2;
+  return `M ${x1} ${y1} C ${x1 + dx} ${y1}, ${x2 - dx} ${y2}, ${x2} ${y2}`;
+}
+
+const label = new Map(diagram.nodes.map((n) => [n.id, n.label]));
+const description = diagram.edges.map((e) => `${label.get(e.from)} → ${label.get(e.to)}`).join('; ');
+const markerId = `arrow-${id}`;
+const titleId = `diagram-title-${id}`;
+const descId = `diagram-desc-${id}`;
+
+const nodeStyle = {
+  default: { fill: 'var(--surface)', stroke: 'var(--border-strong)', dash: undefined },
+  accent: { fill: 'var(--accent-soft)', stroke: 'var(--accent-line)', dash: undefined },
+  external: { fill: 'var(--surface)', stroke: 'var(--border-strong)', dash: '4 3' },
+  store: { fill: 'var(--surface-2)', stroke: 'var(--border-strong)', dash: undefined },
+} as const;
+---
+
+<figure class:list={['diagram overflow-x-auto', live && 'diagram-always', className]}>
+  <svg
+    viewBox={`0 0 ${width} ${height}`}
+    width={width}
+    height={height}
+    role="img"
+    aria-labelledby={`${titleId} ${descId}`}
+    style={`max-width:${width}px;min-width:${Math.min(width, 460)}px`}
+    class="mx-auto block h-auto w-full overflow-visible"
+  >
+    <title id={titleId}>{diagram.caption}</title>
+    <desc id={descId}>{description}</desc>
+    <defs>
+      <marker id={markerId} viewBox="0 0 8 8" refX="6" refY="4" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+        <path d="M0 0 L8 4 L0 8 z" style="fill:var(--subtle)"></path>
+      </marker>
+    </defs>
+
+    <g fill="none" stroke-width="1.25" stroke-linecap="round">
+      {
+        diagram.edges.map((e) => {
+          const d = edgePath(e.from, e.to);
+          return (
+            <>
+              <path d={d} style="stroke:var(--subtle);opacity:.55" stroke-dasharray={e.dashed ? '4 4' : undefined} marker-end={`url(#${markerId})`} />
+              <path d={d} class="diagram-edge-flow diagram-flow" style="stroke:var(--accent)" />
+            </>
+          );
+        })
+      }
+    </g>
+
+    {
+      diagram.nodes.map((n) => {
+        const p = pos.get(n.id)!;
+        const s = nodeStyle[n.kind ?? 'default'];
+        const cx = p.x + NODE_W / 2;
+        return (
+          <g>
+            <rect x={p.x + 0.5} y={p.y + 0.5} width={NODE_W - 1} height={NODE_H - 1} rx="8" style={`fill:${s.fill};stroke:${s.stroke}`} stroke-dasharray={s.dash} />
+            {n.kind === 'store' && <line x1={p.x + 8} x2={p.x + NODE_W - 8} y1={p.y + 6} y2={p.y + 6} style="stroke:var(--border-strong)" />}
+            <text x={cx} y={n.sub ? p.y + 21 : p.y + 29} text-anchor="middle" style="fill:var(--fg);font:500 13px var(--font-sans)">{n.label}</text>
+            {n.sub && <text x={cx} y={p.y + 36} text-anchor="middle" style="fill:var(--subtle);font:400 10px var(--font-mono)">{n.sub}</text>}
+          </g>
+        );
+      })
+    }
+  </svg>
+</figure>
+
+<style>
+  .diagram-flow {
+    opacity: 0;
+    transition: opacity 0.3s ease;
+  }
+  .diagram:hover .diagram-flow,
+  :global(.group:hover) .diagram-flow,
+  :global(.group:focus-within) .diagram-flow,
+  .diagram-always .diagram-flow {
+    opacity: 0.9;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .diagram-flow {
+      display: none;
+    }
+  }
+</style>

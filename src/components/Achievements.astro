@@ -1,0 +1,39 @@
+---
+import Section from './ui/Section.astro';
+import Icon from './ui/Icon.astro';
+import { achievements, metrics } from '../data/profile';
+---
+
+<Section
+  id="achievements"
+  index="05"
+  eyebrow="Highlights"
+  title="What I’ve delivered"
+  intro="A few pieces of work that best show how I approach engineering problems."
+>
+  {
+    metrics.length > 0 && (
+      <dl class="mb-10 grid gap-6 sm:grid-cols-3" data-reveal>
+        {metrics.map((m) => (
+          <div class="flex flex-col border-l border-accent-line pl-4">
+            <dt class="text-sm text-muted">{m.label}</dt>
+            <dd class="order-first text-3xl font-semibold tracking-tight">{m.value}</dd>
+          </div>
+        ))}
+      </dl>
+    )
+  }
+  <ul class="grid gap-x-10 gap-y-10 sm:grid-cols-2 lg:grid-cols-3">
+    {
+      achievements.map((a, i) => (
+        <li data-reveal style={`--reveal-delay:${(i % 3) * 70}ms`}>
+          <span class="mb-4 grid size-9 place-items-center rounded-lg border border-border bg-surface text-accent">
+            <Icon name={a.icon} size={17} />
+          </span>
+          <h3 class="font-medium tracking-tight">{a.title}</h3>
+          <p class="mt-2 text-[0.9375rem] leading-relaxed text-muted">{a.description}</p>
+        </li>
+      ))
+    }
+  </ul>
+</Section>

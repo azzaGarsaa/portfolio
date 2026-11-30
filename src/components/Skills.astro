@@ -1,0 +1,34 @@
+---
+import Section from './ui/Section.astro';
+import Icon from './ui/Icon.astro';
+import { skillGroups } from '../data/profile';
+---
+
+<Section
+  id="skills"
+  index="02"
+  eyebrow="Skills"
+  title="Technical toolkit"
+  intro="The technologies I use in production work, grouped by where they sit in the stack."
+  class="border-y border-border bg-surface/40"
+>
+  <ul class="grid gap-px overflow-hidden rounded-[14px] border border-border bg-border sm:grid-cols-2 lg:grid-cols-3">
+    {
+      skillGroups.map((g, i) => (
+        <li class="bg-bg p-6 md:p-7" data-reveal style={`--reveal-delay:${(i % 3) * 70}ms`}>
+          <div class="mb-5 flex items-center gap-3">
+            <span class="grid size-8 place-items-center rounded-lg border border-border bg-surface text-accent">
+              <Icon name={g.icon} size={16} />
+            </span>
+            <h3 class="text-[0.9375rem] font-medium tracking-tight">{g.title}</h3>
+          </div>
+          <ul class="flex flex-wrap gap-1.5" aria-label={g.title}>
+            {g.skills.map((s) => (
+              <li class="rounded-md border border-border bg-surface px-2 py-1 text-[0.8125rem] text-muted">{s}</li>
+            ))}
+          </ul>
+        </li>
+      ))
+    }
+  </ul>
+</Section>

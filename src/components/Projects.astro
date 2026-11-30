@@ -1,0 +1,39 @@
+---
+import Section from './ui/Section.astro';
+import ProjectCard from './ProjectCard.astro';
+import { otherWork, projects } from '../data/profile';
+
+const featured = projects.filter((p) => p.featured);
+const rest = projects.filter((p) => !p.featured);
+---
+
+<Section
+  id="projects"
+  index="04"
+  eyebrow="Selected work"
+  title="Featured projects"
+  intro="Most of my work is for clients under confidentiality, so instead of screenshots each project shows a simplified diagram of how it fits together — and what I was responsible for."
+  class="border-y border-border bg-surface/40"
+>
+  <div class="space-y-6">
+    {featured.map((p, i) => <ProjectCard project={p} index={i} />)}
+  </div>
+
+  <div class="mt-6 grid gap-6 md:grid-cols-2">
+    {rest.map((p, i) => <ProjectCard project={p} index={featured.length + i} />)}
+  </div>
+
+  <div class="mt-12 border-t border-border pt-8" data-reveal>
+    <h3 class="eyebrow mb-4">Also shipped</h3>
+    <ul class="grid gap-x-8 gap-y-3 sm:grid-cols-3">
+      {
+        otherWork.map((w) => (
+          <li class="text-sm leading-relaxed">
+            <span class="font-medium">{w.name}</span>
+            <span class="text-muted"> — {w.description}</span>
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+</Section>

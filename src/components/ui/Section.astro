@@ -1,0 +1,26 @@
+---
+interface Props {
+  id: string;
+  index: string;
+  eyebrow: string;
+  title: string;
+  intro?: string;
+  class?: string;
+}
+const { id, index, eyebrow, title, intro, class: className = '' } = Astro.props;
+---
+
+<section id={id} aria-labelledby={`${id}-title`} class:list={['py-20 md:py-28', className]}>
+  <div class="container-page">
+    <header class="mb-12 max-w-2xl md:mb-16" data-reveal>
+      <p class="eyebrow mb-3 flex items-center gap-2">
+        <span class="text-accent">{index}</span>
+        <span class="h-px w-6 bg-border-strong" aria-hidden="true"></span>
+        <span>{eyebrow}</span>
+      </p>
+      <h2 id={`${id}-title`} class="text-3xl font-semibold tracking-tight text-balance md:text-4xl">{title}</h2>
+      {intro && <p class="mt-4 text-base leading-relaxed text-muted md:text-lg">{intro}</p>}
+    </header>
+    <slot />
+  </div>
+</section>
