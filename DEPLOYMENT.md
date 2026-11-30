@@ -1,9 +1,9 @@
 # Deployment — GitHub + Cloudflare (free)
 
-The site is fully static (`dist/`). Cloudflare Pages builds it from GitHub on every push to `main`
+The site is fully static (`dist/`). Cloudflare builds it from GitHub on every push to `main`
+and serves it on a free subdomain with HTTPS and a global CDN. No paid services, no API tokens.
 
 > **Live:** https://portfolio.azza-garsaa.workers.dev — deployed as a Cloudflare Worker named `portfolio` (static assets from `dist/`, see `wrangler.toml`). If the address changes, update `SITE_URL` in `astro.config.mjs`, the fallback in `src/layouts/Base.astro` and `public/robots.txt`.
-and serves it on a free `*.pages.dev` subdomain with HTTPS and a global CDN. No paid services, no API tokens.
 
 ---
 
