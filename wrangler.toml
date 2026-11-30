@@ -3,7 +3,7 @@
 #   Build command:  npm run build
 #   Deploy command: npx wrangler deploy
 # `name` must match the Worker name shown in the Cloudflare dashboard.
-name = "azza-garsaa"
+name = "portfolio"
 compatibility_date = "2026-11-01"
 
 [assets]

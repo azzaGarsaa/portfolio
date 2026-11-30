@@ -8,7 +8,7 @@ import tailwindcss from '@tailwindcss/vite';
  * Change it when you add a custom domain, or override it with the SITE_URL
  * environment variable in Cloudflare Pages (Settings → Environment variables).
  */
-const SITE_URL = process.env.SITE_URL ?? 'https://azza-garsaa.pages.dev';
+const SITE_URL = process.env.SITE_URL ?? 'https://portfolio.azza-garsaa.workers.dev';
 
 export default defineConfig({
   site: SITE_URL,
