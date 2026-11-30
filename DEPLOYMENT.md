@@ -79,6 +79,6 @@ The `*.pages.dev` address keeps working alongside the custom domain.
 
 ## Notes
 
-- `wrangler.toml` declares the Pages output directory; the build itself is configured in the dashboard.
+- `wrangler.toml` configures a Cloudflare Worker with static assets (`dist/`). It is what `npx wrangler deploy` reads when the project was created through the Workers "Connect to Git" flow.
 - `public/_headers` sets security headers and long-term caching for hashed assets.
-- `404.html` is served automatically by Cloudflare Pages for unknown routes.
+- `404.html` is served with a 404 status for unknown routes (`not_found_handling = "404-page"`).

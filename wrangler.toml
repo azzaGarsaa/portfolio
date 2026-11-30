@@ -1,8 +1,12 @@
-# Cloudflare Pages configuration.
-# The build itself is configured in the Cloudflare dashboard (see DEPLOYMENT.md):
-#   Build command:          npm run build
-#   Build output directory: dist
-#   Node version:           read from .nvmrc
+# Cloudflare Workers (static assets) configuration.
+# Cloudflare's "Connect to Git" flow builds this as a Worker:
+#   Build command:  npm run build
+#   Deploy command: npx wrangler deploy
+# `name` must match the Worker name shown in the Cloudflare dashboard.
 name = "azza-garsaa"
-pages_build_output_dir = "./dist"
 compatibility_date = "2026-11-01"
+
+[assets]
+directory = "./dist"
+# Serve dist/404.html with a real 404 status for unknown URLs.
+not_found_handling = "404-page"
